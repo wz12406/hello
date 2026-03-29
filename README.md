@@ -18,6 +18,19 @@ A fully functional Five in a Row (Gomoku) game with:
 - Responsive design
 - Keyboard shortcuts
 
+### 3. Gomoku Pro (`gomoku-v2.html`) ⭐ NEW
+An enhanced version with AI opponent powered by GLM-5:
+- 🤖 **AI Battle Mode**: Play against intelligent AI
+- 🎚️ **Multiple Difficulties**: Easy, Medium, Hard
+- 👥 **Two-Player Mode**: Classic PvP gameplay
+- 🎨 **Enhanced UI**: Beautiful gradient design with animations
+- 🏆 **Score Tracking**: Keep track of wins
+- 📊 **Advanced Statistics**: Detailed game analytics
+- 💾 **Move History**: Complete game record
+- 🌟 **Star Points**: Traditional board markers
+- ⌨️ **Keyboard Shortcuts**: Quick controls
+- 📱 **Responsive Design**: Works on all devices
+
 ## Features
 
 ### Gomoku Game Features:
