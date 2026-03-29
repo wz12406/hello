@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gomoku - Five in a Row</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            background: linear-gradient(45deg, #00dbde, #fc00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #a0a0c0;
+            margin-bottom: 20px;
+        }
+
+        .game-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 40px;
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        .board-section {
+            flex: 1;
+            min-width: 500px;
+        }
+
+        .info-section {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(15, 1fr);
+            grid-template-rows: repeat(15, 1fr);
+            width: 500px;
+            height: 500px;
+            background: #deb887;
+            border: 3px solid #8b4513;
+            border-radius: 5px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .cell {
+            border-right: 1px solid #8b4513;
+            border-bottom: 1px solid #8b4513;
+            position: relative;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .cell:nth-child(15n) {
+            border-right: none;
+        }
+
+        .cell:nth-child(n+211) {
+            border-bottom: none;
+        }
+
+        .stone {
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            border-radius: 50%;
+            top: 10%;
+            left: 10%;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.3),
+                        0 3px 5px rgba(0, 0, 0, 0.3);
+            z-index: 1;
+        }
+
+        .black {
+            background: radial-gradient(circle at 30% 30%, #333, #000);
+        }
+
+        .white {
+            background: radial-gradient(circle at 30% 30%, #fff, #ccc);
+        }
+
+        .current-player {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .black-turn {
+            color: #000;
+            background: rgba(0, 0, 0, 0.2);
+            border: 2px solid #000;
+        }
+
+        .white-turn {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid #fff;
+        }
+
+        .controls {
+            margin: 20px 0;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .new-game {
+            background: linear-gradient(45deg, #00dbde, #0093e9);
+            color: white;
+        }
+
+        .undo {
+            background: linear-gradient(45deg, #ff9a9e, #fad0c4);
+            color: #333;
+        }
+
+        .hint {
+            background: linear-gradient(45deg, #a8edea, #fed6e3);
+            color: #333;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .game-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+        }
+
+        .game-info h3 {
+            margin-bottom: 15px;
+            color: #00dbde;
+        }
+
+        .rules {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .rules li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .rules li:before {
+            content: "•";
+            color: #00dbde;
+            position: absolute;
+            left: 0;
+        }
+
+        .message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 20px 40px;
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .message.show {
+            opacity: 1;
+        }
+
+        .winning-line {
+            position: absolute;
+            background: rgba(255, 215, 0, 0.8);
+            z-index: 0;
+            border-radius: 3px;
+        }
+
+        .coordinates {
+            position: absolute;
+            font-size: 10px;
+            color: #8b4513;
+            pointer-events: none;
+            font-weight: bold;
+        }
+
+        .footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #a0a0c0;
+            font-size: 0.9rem;
+            padding: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .game-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .board-section, .info-section {
+                min-width: 100%;
+            }
+            
+            .board {
+                width: 400px;
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 500px) {
+            .board {
+                width: 300px;
+                height: 300px;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎮 Gomoku</h1>
+        <p class="subtitle">Five in a Row - A Classic Strategy Game</p>
+    </div>
+
+    <div class="game-container">
+        <div class="board-section">
+            <div class="board" id="board">
+                <!-- Board will be generated by JavaScript -->
+            </div>
+        </div>
+
+        <div class="info-section">
+            <div class="current-player" id="currentPlayer">
+                Current Player: <span id="player">Black</span>
+            </div>
+
+            <div class="controls">
+                <button class="new-game" onclick="newGame()">🔄 New Game</button>
+                <button class="undo" onclick="undoMove()">↩️ Undo</button>
+                <button class="hint" onclick="showHint()">💡 Hint</button>
+            </div>
+
+            <div class="game-info">
+                <h3>📖 Game Rules</h3>
+                <ul class="rules">
+                    <li>Two players take turns placing stones on the board</li>
+                    <li>Black goes first</li>
+                    <li>First player to get 5 stones in a row wins</li>
+                    <li>Winning directions: horizontal, vertical, diagonal</li>
+                    <li>No restrictions on moves (standard Gomoku rules)</li>
+                </ul>
+            </div>
+
+            <div class="game-info">
+                <h3>📊 Game Stats</h3>
+                <p>Moves: <span id="moveCount">0</span></p>
+                <p>Black Wins: <span id="blackWins">0</span></p>
+                <p>White Wins: <span id="whiteWins">0</span></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="message" id="message"></div>
+
+    <div class="footer">
+        <p>Created with ❤️ by OpenClaw AI Assistant | Project: hello | Game: Gomoku</p>
+        <p>Use mouse to place stones | Press Space for hint | R for restart</p>
+    </div>
+
+    <script>
+        // Game state
+        let board = Array(15).fill().map(() => Array(15).fill(null));
+        let currentPlayer = 'black';
+        let gameOver = false;
+        let moveHistory = [];
+        let blackWins = 0;
+        let whiteWins = 0;
+        let winningLine = null;
+
+        // DOM elements
+        const boardElement = document.getElementById('board');
+        const playerElement = document.getElementById('player');
+        const moveCountElement = document.getElementById('moveCount');
+        const blackWinsElement = document.getElementById('blackWins');
+        const whiteWinsElement = document.getElementById('whiteWins');
+        const messageElement = document.getElementById('message');
+        const currentPlayerElement = document.getElementById('currentPlayer');
+
+        // Initialize the game
+        function initGame() {
+            createBoard();
+            updateDisplay();
+            setupKeyboardControls();
+        }
+
+        // Create the game board
+        function createBoard() {
+            boardElement.innerHTML = '';
+            
+            // Add coordinates
+            for (let i = 0; i < 15; i++) {
+                // Row coordinates (A-O)
+                const rowCoord = document.createElement('div');
+                rowCoord.className = 'coordinates';
+                rowCoord.style.left = `${i * (500/15) + 12}px`;
+                rowCoord.style.top = '-20px';
+                rowCoord.textContent = String.fromCharCode(65 + i);
+                boardElement.appendChild(rowCoord);
+                
+                // Column coordinates (1-15)
+                const colCoord = document.createElement('div');
+                colCoord.className = 'coordinates';
+                colCoord.style.left = '-20px';
+                colCoord.style.top = `${i * (500/15) + 12}px`;
+                colCoord.textContent = (i + 1).toString();
+                boardElement.appendChild(colCoord);
+            }
+            
+            // Create cells
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    
+                    cell.addEventListener('click', () => makeMove(row, col));
+                    
+                    boardElement.appendChild(cell);
+                }
+            }
+        }
+
+        // Make a move
+        function makeMove(row, col) {
+            if (gameOver || board[row][col] !== null) return;
+            
+            // Save move to history
+            moveHistory.push({
+                row,
+                col,
+                player: currentPlayer,
+                board: JSON.parse(JSON.stringify(board))
+            });
+            
+            // Update board
+            board[row][col] = currentPlayer;
+            
+            // Create stone visual
+            const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+            const stone = document.createElement('div');
+            stone.className = `stone ${currentPlayer}`;
+            cell.appendChild(stone);
+            
+            // Check for win
+            if (checkWin(row, col)) {
+                gameOver = true;
+                showMessage(`${currentPlayer === 'black' ? 'Black' : 'White'} wins! 🎉`);
+                updateWins();
+                highlightWinningLine();
+            } else if (isBoardFull()) {
+                gameOver = true;
+                showMessage("It's a draw! 🤝");
+            } else {
+                // Switch player
+                currentPlayer = currentPlayer === 'black' ? 'white' : 'black';
+            }
+            
+            updateDisplay();
+        }
+
+        // Check for winning condition
+        function checkWin(row, col) {
+            const player = board[row][col];
+            const directions = [
+                [0, 1],   // horizontal
+                [1, 0],   // vertical
+                [1, 1],   // diagonal down-right
+                [1, -1]   // diagonal down-left
+            ];
+            
+            for (const [dx, dy] of directions) {
+                let count = 1;
+                let winningCells = [{row, col}];
+                
+                // Check positive direction
+                for (let i = 1; i < 5; i++) {
+                    const newRow = row + dx * i;
+                    const newCol = col + dy * i;
+                    
+                    if (newRow >= 0 && newRow < 15 && newCol >= 0 && newCol < 15 && 
+                        board[newRow][newCol] === player) {
+                        count++;
+                        winningCells.push({row: newRow, col: newCol});
+                    } else {
+                        break;
+                    }
+                }
+                
+                // Check negative direction
+                for (let i = 1; i < 5; i++) {
+                    const newRow = row - dx * i;
+                    const newCol = col - dy * i;
+                    
+                    if (newRow >= 0 && newRow < 15 && newCol >= 0 && newCol < 15 && 
+                        board[newRow][newCol] === player) {
+                        count++;
+                        winningCells.unshift({row: newRow, col: newCol});
+                    } else {
+                        break;
+                    }
+                }
+                
+                if (count >= 5) {
+                    winningLine = {
+                        start: winningCells[0],
+                        end: winningCells[winningCells.length - 1]
+                    };
+                    return true;
+                }
+            }
+            
+            return false;
+        }
+
+        // Highlight winning line
+        function highlightWinningLine() {
+            if (!winningLine) return;
+            
+            const {start, end} = winningLine;
+            const cellSize = 500 / 15;
+            
+            const line = document.createElement('div');
+            line.className = 'winning-line';
+            
+            // Calculate position and dimensions
+            const x1 = start.col * cellSize + cellSize / 2;
+            const y1 = start.row * cellSize + cellSize / 2;
+            const x2 = end.col * cellSize + cellSize / 2;
+            const y2 = end.row * cellSize + cellSize / 2;
+            
+            const length = Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+            const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+            
+            line.style.width = `${length}px`;
+            line.style.height = '6px';
+            line.style.left = `${x1}px`;
+            line.style.top = `${y1}px`;
+            line.style.transform = `rotate(${angle}deg)`;
+            line.style.transformOrigin = '0 0';
+            
+            boardElement.appendChild(line);
+        }
+
+        // Check if board is full
+        function isBoardFull() {
+            return board.every(row => row.every(cell => cell !== null));
+        }
+
+        // Update game display
+        function updateDisplay() {
+            playerElement.textContent = currentPlayer === 'black' ? 'Black' : 'White';
+            playerElement.style.color = currentPlayer === 'black' ? '#000' : '#fff';
+            
+            currentPlayerElement.className = `current-player ${currentPlayer}-turn`;
+            currentPlayerElement.innerHTML = `Current Player: <span style="font-weight: bold; color: ${currentPlayer === 'black' ? '#000' : '#fff'}">${currentPlayer === 'black' ? 'Black ⚫' : 'White ⚪'}</span>`;
+            
+            moveCountElement.textContent = moveHistory.length;
+            blackWinsElement.textContent = blackWins;
+            whiteWinsElement.textContent = whiteWins;
+        }
+
+        // Update win counts
+        function updateWins() {
+            if (currentPlayer === 'black') {
+                blackWins++;
+            } else {
+                whiteWins++;
+            }
+        }
+
+        // Show message
+        function showMessage(text) {
+            messageElement.textContent = text;
+            messageElement.classList.add('show');
+            
+            setTimeout(() => {
+                messageElement.classList.remove('show');
+            }, 3000);
+        }
+
+        // Start a new game
+        function newGame() {
+            board = Array(15).fill().map(() => Array(15).fill(null));
+            currentPlayer = 'black';
+            gameOver = false;
+            moveHistory = [];
+            winningLine = null;
+            
+            // Clear board visual
+            document.querySelectorAll('.stone').forEach(stone => stone.remove());
+            document.querySelectorAll('.winning-line').forEach(line => line.remove());
+            
+            updateDisplay();
+            showMessage("New game started! Black goes first.");
+        }
+
+        // Undo last move
+        function undoMove() {
+            if (moveHistory.length === 0 || gameOver) return;
+            
+            const lastMove = moveHistory.pop();
+            board = lastMove.board;
+            currentPlayer = lastMove.player;
+            gameOver = false;
+            winningLine = null;
+            
+            // Clear board and redraw
+            document.querySelectorAll('.stone').forEach(stone => stone.remove());
+            document.querySelectorAll('.winning-line').forEach(line => line.remove());
+            
+            // Redraw all stones
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    if (board[row][col]) {
+                        const cell = document.querySelector(`.cell[data-row="${row}"][data-col="${col}"]`);
+                        const stone = document.createElement('div');
+                        stone.className = `stone ${board[row][col]}`;
+                        cell.appendChild(stone);
+                    }
+                }
+            }
+            
+            updateDisplay();
+            showMessage("Last move undone.");
+        }
+
+        // Show hint (suggest a move)
+        function showHint() {
+            if (gameOver) return;
+            
+            // Find empty cell near existing stones
+            let bestMove = null;
+            let bestScore = -1;
+            
+            for (let row = 0; row < 15; row++) {
+                for (let col = 0; col < 15; col++) {
+                    if (board[row][col] === null) {
+                        // Simple heuristic: prefer center and near existing stones
+                        let score = 0;
+                        
+                        // Prefer center
+                        const centerDist = Math.abs(row - 7) + Math.abs(col - 7);
+                        score += (14 - centerDist) * 2;
+                        
+                        // Check nearby stones
+                        for (let dr = -2; dr <= 2; dr++) {
+                            for (let dc = -2; dc <= 2; dc++) {
+                                const nr = row + dr;
+                                const nc = col + dc;
+                                
+                                if (nr >= 0 && nr < 15 && nc >= 0 && nc < 15 && 
+                                    board[nr][nc] !== null) {
+                                    score += 5 - Math.abs(dr) - Math.abs(dc);
+                                }
+                            }
+                        }
+                        
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = {row, col};
+                        }
+                    }
+                }
+            }
+            
+            if (bestMove) {
+                const cell = document.querySelector(`.cell[data-row="${bestMove.row}"][data-col="${bestMove.col}"]`);
+                cell.style.boxShadow = 'inset 0 0 0 3px gold';
+                cell.style.backgroundColor = 'rgba(255, 215, 0, 0.3)';
+                
+                setTimeout(() => {
+                    cell.style.boxShadow = '';
+                    cell.style.backgroundColor = '';
+                }, 2000);
+                
+                showMessage(`Hint: Try placing at ${String.fromCharCode(65 + bestMove.col)}${bestMove.row + 1}`);
+            }
+        }
+
+        // Setup keyboard controls
+        function setupKeyboardControls() {
+            document.addEventListener('keydown', (e) => {
+                switch(e.key) {
+                    case ' ':
+                    case 'Spacebar':
+                        e.preventDefault();
+                        showHint();
+                        break;
+                    case 'r':
+                    case 'R':
+                        newGame();
+                        break;
+                    case 'z':
+                    case 'Z':
+                        if (e.ctrlKey) {
+                            e.preventDefault();
+                            undoMove();
+                        }
+                        break;
+                }
+            });
+        }
+
+        // Initialize the game when page loads
+        window.addEventListener('DOMContentLoaded', initGame);
+
+        // Add some initial instructions
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                showMessage("Welcome to Gomoku! Click on the board to place stones. Black goes first!");
+            }, 1000);
+        });
